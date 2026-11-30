@@ -2297,6 +2297,7 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
       if (sv && !hit && c[1].textContent.trim() === inr(sv.price)) { hit = 1; m = inr(sv.mrp); }
       q.rows.push([c[0].textContent, c[1].textContent, false, m]); });
     if (hit) q.save = sv.mrp - sv.price;
+    if (s && /^(private-limited|opc|llp)$/.test(s.id) && /^₹[\d,]+$/.test(q.total.trim())) { var dr = q.rows.filter(function (r) { return /^DSC/.test(r[0]); })[0], dm = dr && /(\d+)\s*×/.exec(dr[0]); q.plan = payPlan(s.id, dm ? +dm[1] : 0, 1, +q.total.replace(/\D/g, "")); }
     var k = "q" + (++qN); QUOTES[k] = q; return k;
   }
   function quoteText(q) {
