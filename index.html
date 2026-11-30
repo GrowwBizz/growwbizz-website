@@ -945,7 +945,7 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
                 <div class="hint dsc-rec"><b>DSC included for every person</b>Class 3, valid 2 years, <s class="mrp">₹2,500</s> ₹2,000 per person. We make it for you, so all registration forms get signed smoothly with no back-and-forth.</div></div>
               <p class="fine" style="margin:0">Capital or contribution up to ₹1 lakh.</p>
             </div>
-            <div class="bill" aria-live="polite"><table><tbody id="bill"></tbody></table><div class="note"><b style="color:var(--gold-t2)">No 100% advance.</b> Paid in steps, each just before it starts.</div><div id="calc-terms"></div><div class="act"><a class="btn btn-gold" id="calc-wa" href="#">Add this costing to cart</a><p class="fine" style="margin:8px 0 0;text-align:center;font-size:13.5px">Then add GST, MSME or any other service and get one combined quote</p><div class="qbar wide"><button type="button" data-qpdf="calc">⬇ Download PDF</button><button type="button" data-qcopy="calc">⧉ Copy quote</button></div></div></div>
+            <div class="bill" aria-live="polite"><table><tbody id="bill"></tbody></table><div class="note"><b style="color:var(--gold-t2)">No 100% advance.</b> Paid in steps, each just before it starts.</div><div id="calc-plan"></div><div id="calc-terms"></div><div class="act"><a class="btn btn-gold" id="calc-wa" href="#">Add this costing to cart</a><p class="fine" style="margin:8px 0 0;text-align:center;font-size:13.5px">Then add GST, MSME or any other service and get one combined quote</p><div class="qbar wide"><button type="button" data-qpdf="calc">⬇ Download PDF</button><button type="button" data-qcopy="calc">⧉ Copy quote</button></div></div></div>
           </div>
         </div>
         <div class="card" id="roc-dates">
@@ -1542,8 +1542,9 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
     h += '<tr class="tot"><td>Total</td><td>' + inr(tot) + "</td></tr>" + '<tr class="save"><td colspan="2">' + saveBand(save) + "</td></tr>";
     bill.innerHTML = h;
     var who = type === "llp" ? "designated partners" : type === "opc" ? "people (director + nominee)" : "directors";
-    QUOTES = QUOTES || {}; QUOTES.calc = { title: label.replace(/^Private Limited in/, "Private Limited company in"), sub: dirSel.value + " " + who + ", " + n + " new DSC" + (n === 1 ? "" : "s") + ", capital up to ₹1 lakh.", rows: calcRows, total: inr(tot), save: save, mrpTotal: inr(tot + save),
+    QUOTES = QUOTES || {}; QUOTES.calc = { title: label.replace(/^Private Limited in/, "Private Limited company in"), sub: dirSel.value + " " + who + ", " + n + " new DSC" + (n === 1 ? "" : "s") + ", capital up to ₹1 lakh.", rows: calcRows, total: inr(tot), save: save, plan: payPlan(type === "pvt" ? "private-limited" : type === "opc" ? "opc" : "llp", n, 1, tot), mrpTotal: inr(tot + save),
       notes: ["No 100% advance. You pay in steps, each just before it starts.", afterTxt], details: [], svc: [type === "pvt" ? "private-limited" : type === "opc" ? "opc" : "llp"] };
+    document.getElementById("calc-plan").innerHTML = planHtml(QUOTES.calc.plan);
     document.getElementById("calc-terms").innerHTML = termsNote(termsQ(QUOTES.calc));
     calcWa.href = wa("Hi GrowwBizz, I want to register a " + label + " with " + dirSel.value + " " + (type === "llp" ? "partner(s)" : type === "opc" ? "people (director + nominee)" : "director(s)") + ", " + n + " new DSC(s) needed. Your calculator shows " + inr(tot) + "."); 
   }
@@ -2273,6 +2274,15 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
     }
     return r;
   }
+  // Pay in steps for LLP / Pvt Ltd / OPC: step 1 name application, step 2 DSC + document check, step 3 the balance at incorporation filing
+  function payPlan(id, nd, m, all) {
+    var t = { "private-limited": "pvt", opc: "opc", llp: "llp" }[id]; if (!t) return []; m = m || 1;
+    var s1 = (t === "llp" ? 500 : 1200) * m, s2 = (nd * DSC + 500) * m, s3 = all - s1 - s2, nm = t === "llp" ? "partner" : "director";
+    return [["Step 1: Name application", inr(s1), "Paid before we file the name application. Counted in your total."],
+      ["Step 2: DSC and document check", inr(s2), "DSC " + nd + " × " + inr(DSC) + " per " + nm + " + " + inr(500) + " document check. Paid before we start."],
+      ["Step 3: Balance at incorporation filing", inr(s3), "Remaining fees and govt fees. Paid just before we file the incorporation application."]].map(function (r) { return m > 1 ? [r[0] + " (× " + m + ")", r[1], r[2]] : r; });
+  }
+  function planHtml(pl) { return pl.length ? '<div class="cafter"><b>Pay in steps</b> <small>(no 100% advance)</small><table class="cbk">' + pl.map(function (a) { return "<tr><td>" + esc(a[0]) + "<br><small>" + esc(a[2]) + "</small></td><td>" + a[1] + "</td></tr>"; }).join("") + "</table></div>" : ""; }
   function isAfterNote(x) { return /^After incorporation/.test(String(x || "")); }
   function quoteBar(k, wide) { return (k === "cart" || k === "calc" ? "" : termsNote(termsQ(QUOTES[k]))) + '<div class="qbar' + (wide ? " wide" : "") + '"><button type="button" data-qpdf="' + k + '">⬇ Download PDF</button><button type="button" data-qcopy="' + k + '">⧉ Copy quote</button></div>'; }
   // Quote from an assistant answer: its first heading, the line under it and its fee table
@@ -2293,7 +2303,7 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
     return "*GrowwBizz fee quote*\n" + q.title + (q.sub ? "\n" + q.sub : "") + "\n\n" +
       q.rows.map(function (r) { return (r[2] ? "    - " : "• ") + r[0] + ": " + (r[3] ? "~" + r[3] + "~ " : "") + r[1]; }).join("\n") +
       (q.total ? "\n\n*Total: " + (q.mrpTotal ? "~" + q.mrpTotal + "~ " : "") + q.total + "*" : "") +
-      (q.save ? "\n🎉 *" + offerName() + ": you save " + inr(q.save) + " on MRP*" : "") + (afterRows(q.svc).length ? "\n\n*After incorporation (paid later, not in the total):*\n" + afterRows(q.svc).map(function (a) { return "• " + a[0] + ": " + a[1] + " (" + a[2].split(". ")[0] + ")"; }).join("\n") : "") + (q.notes.length ? "\n\n" + q.notes.filter(function (x) { return !(afterRows(q.svc).length && isAfterNote(x)); }).join("\n") : "") +
+      (q.save ? "\n🎉 *" + offerName() + ": you save " + inr(q.save) + " on MRP*" : "") + (q.plan && q.plan.length ? "\n\n*Pay in steps (no 100% advance):*\n" + q.plan.map(function (a) { return "• " + a[0] + ": " + a[1] + " (" + a[2] + ")"; }).join("\n") : "") + (afterRows(q.svc).length ? "\n\n*After incorporation (paid later, not in the total):*\n" + afterRows(q.svc).map(function (a) { return "• " + a[0] + ": " + a[1] + " (" + a[2].split(". ")[0] + ")"; }).join("\n") : "") + (q.notes.length ? "\n\n" + q.notes.filter(function (x) { return !(afterRows(q.svc).length && isAfterNote(x)); }).join("\n") : "") +
       (termsQ(q).length ? "\n\n*Terms:*\n" + termsQ(q).map(function (x, i) { return (i + 1) + ". " + x; }).join("\n") : "") +
       "\n\nWhatsApp / Call: 92036 01998\nwww.growwbizz.in";
   }
@@ -2398,6 +2408,17 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
         font("bold", 9, [150, 100, 0]); doc.text(rs(offerName()).toUpperCase(), 20, y - 0.5);
         font("bold", 14, [13, 107, 69]); doc.text("You save " + rs(inr(q.save)) + " on MRP", 20, y + 5.6);
         font("normal", 8.5, MU); doc.text("Offer valid this month only", 190, y + 5.6, { align: "right" }); y += 17; }
+      if (q.plan && q.plan.length) {
+        need(18 + q.plan.length * 14); y += 1;
+        font("bold", 11, G); doc.text("Pay in steps (no 100% advance; each step is paid just before it starts)", 15, y); y += 3;
+        doc.setFillColor(232, 243, 238); doc.rect(15, y, 180, 8, "F"); font("bold", 10, INK); doc.text("Step", 18, y + 5.5); doc.text("Amount", 192, y + 5.5, { align: "right" }); y += 14;
+        q.plan.forEach(function (a) {
+          var dl; need(16); font("bold", 10.5, INK); doc.text(rs(a[0]), 18, y); doc.text(rs(a[1]), 192, y, { align: "right" });
+          font("normal", 9, MU); dl = doc.splitTextToSize(rs(a[2]), 170); dl.forEach(function (l, i) { doc.text(l, 18, y + 5 + i * 4.4); });
+          y += 4 + dl.length * 4.4 + 2; doc.setDrawColor(222, 230, 228); doc.setLineWidth(0.2); doc.line(15, y - 1, 195, y - 1); y += 6;
+        });
+        y += 2;
+      }
       var af = afterRows(q.svc);
       if (af.length) {
         need(18 + af.length * 14); y += 1;
@@ -2485,12 +2506,13 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
     var grand = qn.length && !sums.all ? "" : inr(sums.all) + (qn.length ? " + quote" : "");
     QUOTES = QUOTES || {}; QUOTES.cart = { title: "Combined quote for your services", sub: cart.length + " service" + (cart.length === 1 ? "" : "s") + " (Order ID " + cartId + "). Professional fee " + inr(sums.pro) + (sums.govt ? ", govt fees " + inr(sums.govt) : "") + (sums.dsc ? ", DSC " + inr(sums.dsc) : "") + ".",
       rows: [].concat.apply([], cart.map(function (l) { return lineRows(l, lineCost(l)); })),
+      plan: [].concat.apply([], cart.map(function (l, i) { var k = lineCost(l, i); return REG[l.id] ? payPlan(l.id, k.nd / (k.m || 1), k.m, k.all) : []; })),
       total: grand, save: sums.save, mrpTotal: sums.save && !qn.length ? inr(sums.all + sums.save) : "",
       notes: [(hasItr() ? ITR_NOTE : ""), (oex.length ? "Plus the govt (MCA) fee for " + oex.join(", ") + ", as per capital; we share the exact amount before we start." : "")].concat(sums.govt ? ["Govt fees and stamp duty are paid to the government at actuals, for capital or contribution up to ₹1 lakh."] : [], qn.length ? ["We send a clear quote for " + qn.join(", ") + " before we start."] : [], after.length ? ["After incorporation (not in this total): " + after.join("; ") + "."] : [], [PAYNOTE]).filter(Boolean), details: cartNote ? cartNote.split("\n") : [], svc: cart.map(function (l) { return l.id; }).filter(function (x, i, a) { return a.indexOf(x) === i; }) };
     cartBody.innerHTML = '<div class="oid">Order ID <b>' + cartId + "</b></div>" + rows +
       (cartNote ? '<div class="cdet"><b>Your details</b>' + cartNote.split("\n").map(esc).join("<br>") + "</div>" : "") +
       '<table class="csum"><tr><td>GrowwBizz professional fee</td><td>' + inr(sums.pro) + (qn.length ? " + quote" : "") + "</td></tr>" + (sums.govt ? "<tr><td>Govt fees and stamp duty</td><td>" + inr(sums.govt) + "</td></tr>" : "") + (sums.dsc ? "<tr><td>DSC</td><td>" + inr(sums.dsc) + "</td></tr>" : "") + "</table>" +
-      '<div class="ctot"><span>' + (sums.govt || sums.dsc ? "Total payable (all-in)" : "Total") + "</span><b>" + (grand || "On quote") + "</b></div>" + (sums.save ? '<div class="csave-mrp">' + saveBand(sums.save) + "</div>" : "") + termsNote(termsQ(QUOTES.cart)) +
+      '<div class="ctot"><span>' + (sums.govt || sums.dsc ? "Total payable (all-in)" : "Total") + "</span><b>" + (grand || "On quote") + "</b></div>" + (sums.save ? '<div class="csave-mrp">' + saveBand(sums.save) + "</div>" : "") + planHtml(QUOTES.cart.plan) + termsNote(termsQ(QUOTES.cart)) +
       (hasItr() ? '<p class="cnote">' + ITR_NOTE + "</p>" : "") +
       (qn.length ? '<p class="cnote">We send a clear quote for ' + qn.join(", ") + ", including the govt (MCA) fee, before we start.</p>" : "") +
       (oex.length ? '<p class="cnote">Plus the govt (MCA) fee for ' + esc(oex.join(", ")) + ", as per capital. We share the exact amount before we start.</p>" : qn.length === cart.length ? "" : sums.govt || sums.dsc ? '<p class="cnote">Govt fees as per current rules, capital up to ₹1 lakh. Change the state or number of people above to update the cost.</p>' : '<p class="cnote">No government fee for these services.</p>') +
