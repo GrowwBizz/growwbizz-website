@@ -1992,7 +1992,7 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
     d.innerHTML = list.map(function (q) {
       if (q.wa) return '<a class="wa" target="_blank" rel="noopener" href="' + wa(q.wa) + '">' + q.t + "</a>";
       if (q.href) return '<a href="' + q.href + '">' + q.t + "</a>";
-      if (q.order) return '<button type="button" class="go" data-order="' + q.order + '" data-note="' + esc(q.note || "") + '">' + q.t + "</button>";
+      if (q.order) return '<button type="button" class="go" data-order="' + q.order + '" data-note="' + esc(q.note || "") + '"' + (q.c ? ' data-c="' + esc(JSON.stringify(q.c)) + '"' : "") + '>' + q.t + "</button>";
       return '<button type="button"' + (q.cls ? ' class="' + q.cls + '"' : "") + ' data-act="' + q.act + '" data-v="' + esc(String(q.v)) + '">' + q.t + "</button>";
     }).join("");
     log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
@@ -2054,7 +2054,7 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
     var qk = quoteFromHtml(html, s, summary, cur.id === "gst-registration" ? "Pay our fee only after your GST certificate is delivered." : PAYNOTE);
     if (qk) html += quoteBar(qk);
     bot(html, 600).then(function () {
-      buttons([s.quote ? { t: "Send my details to the team", wa: "Hi GrowwBizz, I need " + s.name + ".\n" + summary.join("\n") } : { t: "Order this (adds to cart)", order: s.id, note: summary.join("; "), cls: "go" }, { t: "← Change my answers", act: "back", v: "", cls: "bk" }, { t: "Open full page", href: "#" + s.id }, { t: "Another service", act: "menu", v: "" }]);
+      buttons([s.quote ? { t: "Send my details to the team", wa: "Hi GrowwBizz, I need " + s.name + ".\n" + summary.join("\n") } : { t: "Order this (adds to cart)", order: s.id, note: summary.join("; "), c: REG[s.id] ? { st: a.state != null ? +a.state : undefined, p: +a.dirs || 2, h: +a.has || 0 } : null, cls: "go" }, { t: "← Change my answers", act: "back", v: "", cls: "bk" }, { t: "Open full page", href: "#" + s.id }, { t: "Another service", act: "menu", v: "" }]);
       lastCur = cur; cur = null;
     });
   }
@@ -2252,12 +2252,13 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
     toast("<b>" + esc(s.short) + "</b> added to cart", true);
   }
   // "Order" buttons (calculator, service pages, assistant, GST checker) go through the cart so every order gets an Order ID and reaches the team's tracker
-  function orderNow(id, qty, note) {
+  function orderNow(id, qty, note, c) {
     var s = byId[id]; if (!s) return;
     var ch = document.getElementById("chat"); if (ch && !ch.hidden) { ch.hidden = true; document.getElementById("ask-btn").hidden = false; }
     var l = cart.filter(function (x) { return x.id === id; })[0];
     if (!l) { var o = -1; if (s.rates) { o = 0; while (o < s.rates.length - 1 && !s.rates[o][1]) o++; if (s.id === "gst-filing" || s.id === "gst-ecommerce") o = 0; } l = { id: id, o: o, q: 1 }; cart.push(l); }
     if (qty) l.q = Math.max(l.q, qty);
+    if (c) { if (c.st == null) delete c.st; else { stSel.value = c.st; renderCalc(); } l.c = c; }
     if (note) { var tag = s.short + ": "; cartNote = cartNote.split("\n").filter(function (x) { return x && x.indexOf(tag) !== 0; }).concat(tag + note).join("\n"); }
     saveCart(); openCart();
   }
@@ -2542,7 +2543,7 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
   document.addEventListener("click", function (e) {
     var a = e.target.closest("[data-add]"); if (a) { e.preventDefault(); e.stopPropagation(); addToCart(a.getAttribute("data-add")); return; }
     if (e.target.closest("[data-copen]")) { e.preventDefault(); openCart(); }
-    var od = e.target.closest("[data-order]"); if (od) { e.preventDefault(); e.stopPropagation(); orderNow(od.getAttribute("data-order"), +od.getAttribute("data-qty") || 1, od.getAttribute("data-note") || ""); }
+    var od = e.target.closest("[data-order]"); if (od) { e.preventDefault(); e.stopPropagation(); orderNow(od.getAttribute("data-order"), +od.getAttribute("data-qty") || 1, od.getAttribute("data-note") || "", od.getAttribute("data-c") ? JSON.parse(od.getAttribute("data-c")) : null); }
   }, true);
   cartEl.addEventListener("input", function (e) {
     if (e.target.id === "c-fname" || e.target.id === "c-fmob") {
