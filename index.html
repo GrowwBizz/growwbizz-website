@@ -2268,12 +2268,16 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
   // Steps after incorporation (LLP Agreement / Form 3, INC-20A, ADT-1): their own table on the quote PDF, copy text and cart, not in the total
   function afterRows(ids) {
     ids = ids || []; var r = [];
-    if (ids.indexOf("llp") >= 0) r.push(["LLP Agreement drafting", "₹499 + stamp duty", "Within 30 days of LLP incorporation. We draft the agreement and partners sign it on state stamp paper."], ["LLP Agreement filing (Form 3)", "₹499 + govt fee", "Within 30 days of LLP incorporation. We file the signed agreement with MCA."]);
+    if (ids.indexOf("llp") >= 0) r.push(["LLP Agreement drafting", "₹499 + stamp duty", "Within 30 days of LLP incorporation. If you want us to do it, we draft the agreement and partners sign it on state stamp paper."], ["LLP Agreement filing (Form 3)", "₹499 + govt fee", "Within 30 days of LLP incorporation. If you want us to do it, we file the signed agreement with MCA."]);
     if (ids.indexOf("private-limited") >= 0 || ids.indexOf("opc") >= 0) {
       if (ids.indexOf("inc-20a") < 0) r.push(["INC-20A: commencement of business", "₹499 + govt fee", "Within 180 days of incorporation"]);
       r.push(["ADT-1: first auditor appointment", "₹499 + govt fee", "Within 30 days of incorporation"]);
     }
     return r;
+  }
+  var LLP_LATE = "Late filing adds ₹100 per day to the govt fee, with no upper limit.";
+  function yearRows(ids) {
+    return (ids || []).indexOf("llp") >= 0 ? [["Form 8: Statement of Account & Solvency", "₹999 + govt fee", "Due every year by 30 October."], ["Form 11: Annual Return", "₹999 + govt fee", "Due every year by 30 May."]] : [];
   }
   // Pay in steps for LLP / Pvt Ltd / OPC: step 1 name application, step 2 DSC + document check, step 3 the balance at incorporation filing
   function payPlan(id, nd, m, all) {
@@ -2305,8 +2309,7 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
     return "*GrowwBizz fee quote*\n" + q.title + (q.sub ? "\n" + q.sub : "") + "\n\n" +
       q.rows.map(function (r) { return (r[2] ? "    - " : "• ") + r[0] + ": " + (r[3] ? "~" + r[3] + "~ " : "") + r[1]; }).join("\n") +
       (q.total ? "\n\n*Total: " + (q.mrpTotal ? "~" + q.mrpTotal + "~ " : "") + q.total + "*" : "") +
-      (q.save ? "\n🎉 *" + offerName() + ": you save " + inr(q.save) + " on MRP*" : "") + (q.plan && q.plan.length ? "\n\n*Pay in steps (no 100% advance):*\n" + q.plan.map(function (a) { return "• " + a[0] + ": " + a[1] + " (" + a[2] + ")"; }).join("\n") : "") + (afterRows(q.svc).length ? "\n\n*After incorporation (paid later, not in the total):*\n" + afterRows(q.svc).map(function (a) { return "• " + a[0] + ": " + a[1] + " (" + a[2].split(". ")[0] + ")"; }).join("\n") : "") + (q.notes.length ? "\n\n" + q.notes.filter(function (x) { return !(afterRows(q.svc).length && isAfterNote(x)); }).join("\n") : "") +
-      (termsQ(q).length ? "\n\n*Terms:*\n" + termsQ(q).map(function (x, i) { return (i + 1) + ". " + x; }).join("\n") : "") +
+      (q.save ? "\n🎉 *" + offerName() + ": you save " + inr(q.save) + " on MRP*" : "") + (q.plan && q.plan.length ? "\n\n*Pay in steps (no 100% advance):*\n" + q.plan.map(function (a) { return "• " + a[0] + ": " + a[1] + " (" + a[2] + ")"; }).join("\n") : "") + (afterRows(q.svc).length ? "\n\n*After incorporation compliance (paid later, not in the total):*\n" + afterRows(q.svc).map(function (a) { return "• " + a[0] + ": " + a[1] + " (" + a[2].split(". ")[0] + ")"; }).join("\n") + (yearRows(q.svc).length ? "\n_" + LLP_LATE + "_" : "") : "") + (yearRows(q.svc).length ? "\n\n*Year-end compliances (every year, paid later, not in the total):*\n" + yearRows(q.svc).map(function (a) { return "• " + a[0] + ": " + a[1] + " (" + a[2].replace(/\.$/, "") + ")"; }).join("\n") + "\n_Govt fee as per partner contribution (₹50 up to ₹1 lakh). " + LLP_LATE + "_" : "") + (q.notes.length ? "\n\n" + q.notes.filter(function (x) { return !(afterRows(q.svc).length && isAfterNote(x)); }).join("\n") : "") +
       "\n\nWhatsApp / Call: 92036 01998\nwww.growwbizz.in";
   }
   function copyText(t) {
@@ -2421,18 +2424,19 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
         });
         y += 2;
       }
-      var af = afterRows(q.svc);
-      if (af.length) {
+      [[afterRows(q.svc), "After incorporation compliance (paid later, not in the total above)", "Next step", ""], [yearRows(q.svc), "Year-end compliances (every year, paid later, not in the total above)", "Yearly filing", "Govt fee is as per partner contribution (Rs. 50 up to Rs. 1 lakh). "]].forEach(function (sec) {
+        var af = sec[0];
+        if (!af.length) return;
         need(18 + af.length * 14); y += 1;
-        font("bold", 11, G); doc.text("After incorporation (paid later, not in the total above)", 15, y); y += 3;
-        doc.setFillColor(232, 243, 238); doc.rect(15, y, 180, 8, "F"); font("bold", 10, INK); doc.text("Next step", 18, y + 5.5); doc.text("Fee", 192, y + 5.5, { align: "right" }); y += 14;
+        font("bold", 11, G); doc.text(sec[1], 15, y); y += 3;
+        doc.setFillColor(232, 243, 238); doc.rect(15, y, 180, 8, "F"); font("bold", 10, INK); doc.text(sec[2], 18, y + 5.5); doc.text("Fee", 192, y + 5.5, { align: "right" }); y += 14;
         af.forEach(function (a) {
           var dl; need(16); font("bold", 10.5, INK); doc.text(rs(a[0]), 18, y); doc.text(rs(a[1]), 192, y, { align: "right" });
           font("normal", 9, MU); dl = doc.splitTextToSize(rs(a[2]), 170); dl.forEach(function (l, i) { doc.text(l, 18, y + 5 + i * 4.4); });
           y += 4 + dl.length * 4.4 + 2; doc.setDrawColor(222, 230, 228); doc.setLineWidth(0.2); doc.line(15, y - 1, 195, y - 1); y += 6;
         });
-        y += 2;
-      }
+        need(10); font("normal", 9, MU); doc.text(rs(sec[3] + LLP_LATE), 18, y - 2); y += 6;
+      });
       // notes, details and, for each service, documents, steps with timelines and what the client gets
       function clean(t) { return rs(String(t == null ? "" : t).replace(/<[^>]+>/g, "")); }
       function need(h) { if (y + h > 268) { doc.addPage(); wm(); y = 22; } }
@@ -2518,7 +2522,7 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
       (hasItr() ? '<p class="cnote">' + ITR_NOTE + "</p>" : "") +
       (qn.length ? '<p class="cnote">We send a clear quote for ' + qn.join(", ") + ", including the govt (MCA) fee, before we start.</p>" : "") +
       (oex.length ? '<p class="cnote">Plus the govt (MCA) fee for ' + esc(oex.join(", ")) + ", as per capital. We share the exact amount before we start.</p>" : qn.length === cart.length ? "" : sums.govt || sums.dsc ? '<p class="cnote">Govt fees as per current rules, capital up to ₹1 lakh. Change the state or number of people above to update the cost.</p>' : '<p class="cnote">No government fee for these services.</p>') +
-      (after.length ? '<div class="cafter"><b>After incorporation</b> <small>(paid later, not in this total)</small><table class="cbk">' + afterRows(cart.map(function (l) { return l.id; })).map(function (a) { return "<tr><td>" + esc(a[0]) + "<br><small>" + esc(a[2].split(". ")[0]) + "</small></td><td>" + esc(a[1]) + "</td></tr>"; }).join("") + "</table></div>" : "") +
+      (after.length ? '<div class="cafter"><b>After incorporation compliance</b> <small>(paid later, not in this total)</small><table class="cbk">' + afterRows(cart.map(function (l) { return l.id; })).map(function (a) { return "<tr><td>" + esc(a[0]) + "<br><small>" + esc(a[2].split(". ")[0]) + "</small></td><td>" + esc(a[1]) + "</td></tr>"; }).join("") + "</table></div>" : "") + (yearRows(cart.map(function (l) { return l.id; })).length ? '<div class="cafter"><b>Year-end compliances</b> <small>(every year, paid later, not in this total)</small><table class="cbk">' + yearRows(cart.map(function (l) { return l.id; })).map(function (a) { return "<tr><td>" + esc(a[0]) + "<br><small>" + esc(a[2]) + "</small></td><td>" + esc(a[1]) + "</td></tr>"; }).join("") + "</table><small>Govt fee as per partner contribution (₹50 up to ₹1 lakh). " + LLP_LATE + "</small></div>" : "") +
       '<button type="button" class="cmore" data-go="prices" data-cclose>+ Add more services</button>' +
       '<div class="cpromise"><b>No 100% advance.</b> You pay for each step just before we start it.</div>' + quoteBar("cart", true) +
       '<div class="cwho"><div class="field"><label for="c-name">Your name</label><input id="c-name" autocomplete="name" value="' + esc(m.name || "") + '"></div><div class="field"><label for="c-mob">Your mobile</label><input id="c-mob" inputmode="numeric" maxlength="10" autocomplete="tel" value="' + esc(m.mobile || "") + '"></div></div>' + forBlock("c", cfor) + '<div class="err" id="c-err" role="alert"></div>' +
