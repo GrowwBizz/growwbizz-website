@@ -2446,7 +2446,7 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
         items.forEach(function (t) { font("normal", 9.5, MU); doc.splitTextToSize(clean(t), 174).forEach(function (l, i) { need(5); doc.text((i ? "   " : "-  ") + l, 16, y); y += 4.8; }); y += 1; });
         y += 3;
       }
-      block("Please note", q.notes.filter(function (x, i, a) { return x && a.indexOf(x) === i && !(af.length && isAfterNote(x)); }));
+      block("Please note", q.notes.filter(function (x, i, a) { return x && a.indexOf(x) === i && !(afterRows(q.svc).length && isAfterNote(x)); }));
       block("Your details", q.details || []);
       function pair(x) { return Array.isArray(x) ? x : [x]; }
       (q.svc || []).forEach(function (id) {
