@@ -2424,19 +2424,6 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
         });
         y += 2;
       }
-      [[afterRows(q.svc), "After incorporation compliance (paid later, not in the total above)", "Next step", ""], [yearRows(q.svc), "Year-end compliances (every year, paid later, not in the total above)", "Yearly filing", "Govt fee is as per partner contribution (Rs. 50 up to Rs. 1 lakh). "]].forEach(function (sec) {
-        var af = sec[0];
-        if (!af.length) return;
-        need(18 + af.length * 14); y += 1;
-        font("bold", 11, G); doc.text(sec[1], 15, y); y += 3;
-        doc.setFillColor(232, 243, 238); doc.rect(15, y, 180, 8, "F"); font("bold", 10, INK); doc.text(sec[2], 18, y + 5.5); doc.text("Fee", 192, y + 5.5, { align: "right" }); y += 14;
-        af.forEach(function (a) {
-          var dl; need(16); font("bold", 10.5, INK); doc.text(rs(a[0]), 18, y); doc.text(rs(a[1]), 192, y, { align: "right" });
-          font("normal", 9, MU); dl = doc.splitTextToSize(rs(a[2]), 170); dl.forEach(function (l, i) { doc.text(l, 18, y + 5 + i * 4.4); });
-          y += 4 + dl.length * 4.4 + 2; doc.setDrawColor(222, 230, 228); doc.setLineWidth(0.2); doc.line(15, y - 1, 195, y - 1); y += 6;
-        });
-        need(10); font("normal", 9, MU); doc.text(rs(sec[3] + LLP_LATE), 18, y - 2); y += 6;
-      });
       // notes, details and, for each service, documents, steps with timelines and what the client gets
       function clean(t) { return rs(String(t == null ? "" : t).replace(/<[^>]+>/g, "")); }
       function need(h) { if (y + h > 268) { doc.addPage(); wm(); y = 22; } }
@@ -2458,6 +2445,23 @@ table.csum td { padding: 7px 0 0; } table.csum td:last-child { text-align: right
         block("Documents needed", (sv.docs || []).map(function (d) { d = pair(d); return d[0] + (d[1] ? ": " + d[1] : ""); }));
         block("What you get", sv.get || []);
         if (sv.pay) block("How you pay", [sv.pay]);
+      });
+      // compliance timeline (last section)
+      [[afterRows(q.svc), "After incorporation compliance (paid later, not in the total above)", ""], [yearRows(q.svc), "Year-end compliances (every year, paid later, not in the total above)", "Govt fee is as per partner contribution (Rs. 50 up to Rs. 1 lakh). "]].forEach(function (sec) {
+        var af = sec[0];
+        if (!af.length) return;
+        need(30); y += 3;
+        font("bold", 11, G); doc.text(sec[1], 15, y); y += 7;
+        af.forEach(function (a, i) {
+          var dl = doc.splitTextToSize(rs(a[2]), 150), h = 6 + dl.length * 4.4 + 5; need(h + 4);
+          doc.setDrawColor(G[0], G[1], G[2]); doc.setFillColor(G[0], G[1], G[2]); doc.setLineWidth(0.6);
+          if (i < af.length - 1) doc.line(20, y, 20, y + h);
+          doc.circle(20, y, 2, "F"); doc.setFillColor(255, 255, 255); doc.circle(20, y, 0.8, "F");
+          font("bold", 10.5, INK); doc.text(rs(a[0]), 27, y + 1); doc.text(rs(a[1]), 192, y + 1, { align: "right" });
+          font("normal", 9, MU); dl.forEach(function (l, k) { doc.text(l, 27, y + 6 + k * 4.4); });
+          y += h;
+        });
+        font("normal", 9, MU); doc.splitTextToSize(rs(sec[2] + LLP_LATE), 165).forEach(function (l) { need(5); doc.text(l, 27, y - 1); y += 4.4; }); y += 2;
       });
       // call to action
       need(26); y += 2;
