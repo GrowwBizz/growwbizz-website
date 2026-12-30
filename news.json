@@ -1,7 +1,20 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "note": "Only official government sources. Each item links to the official notification, circular or press release.",
  "items": [
+  {
+   "id": "2026-12-29-cbdt-form-166-167-reporting",
+   "date": "2026-12-29",
+   "cat": "Income Tax",
+   "title": "New Forms 166 and 167 for annual reporting statements",
+   "summary": "CBDT (Directorate of Income Tax Systems) has notified the procedure for registration and filing of the Statement of Reportable Account in Form 166 (Notification No. 4 of 2026) and the crypto-asset transaction statement in Form 167 (Notification No. 5 of 2026), both dated 14 Dec 2026. Registration on the Reporting Portal, an ITDREIN and a Designated Director are required. Reporting for CY 2025 and earlier continues under Form 61B.",
+   "who": "Banks, financial institutions and other reporting entities, and crypto-asset service providers",
+   "action": "Register on the Reporting Portal and file the annual statement by 31 May of the following year.",
+   "deadline": "",
+   "ref": "Notification Nos. 4 and 5 of 2026 (14 Dec 2026)",
+   "source_name": "Income Tax Department - Latest News",
+   "source_url": "https://www.incometax.gov.in/iec/foportal/latest-news"
+  },
   {
    "id": "2026-12-04-cbdt-rule75-dtaa-non-resident",
    "date": "2026-12-04",
