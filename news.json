@@ -1,7 +1,20 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "note": "Only official government sources. Each item links to the official notification, circular or press release.",
  "items": [
+  {
+   "id": "2026-12-31-fast-ds-extension",
+   "date": "2026-12-30",
+   "cat": "Income Tax",
+   "title": "FAST-DS foreign assets disclosure deadline extended to 31 Jan 2027",
+   "summary": "CBDT has extended the last date under the Foreign Assets of Small Taxpayers - Disclosure Scheme, 2026 from 31 December 2026 to 31 January 2027. The change amends Rule 2(4) of the scheme rules and takes effect from the date of publication in the Official Gazette.",
+   "who": "Small taxpayers and resident individuals with undisclosed foreign assets or income",
+   "action": "Make the declaration under the scheme on or before the new date.",
+   "deadline": "2027-01-31",
+   "ref": "Notification No. 169/2026 (30 Dec 2026)",
+   "source_name": "Income Tax Department - Latest News",
+   "source_url": "https://www.incometax.gov.in/iec/foportal/latest-news"
+  },
   {
    "id": "2026-12-29-cbdt-form-166-167-reporting",
    "date": "2026-12-29",
