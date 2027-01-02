@@ -1,7 +1,20 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "note": "Only official government sources. Each item links to the official notification, circular or press release.",
  "items": [
+  {
+   "id": "2027-01-01-itr-u-utilities-ay-2026-27",
+   "date": "2027-01-01",
+   "cat": "Income Tax",
+   "title": "Updated return (ITR-U) utilities for AY 2026-27 now available",
+   "summary": "The Income Tax Department has made the online, offline and Excel utilities for filing an updated return in ITR-1 to ITR-7 for AY 2026-27 available.",
+   "who": "Individuals, firms and companies that want to file an updated return for AY 2026-27",
+   "action": "Use the utility on the e-filing portal to file the updated return, paying any additional tax due.",
+   "deadline": "",
+   "ref": "Income Tax e-filing portal - Latest News (1 Jan 2027)",
+   "source_name": "Income Tax Department - Latest News",
+   "source_url": "https://www.incometax.gov.in/iec/foportal/latest-news"
+  },
   {
    "id": "2026-12-31-fast-ds-extension",
    "date": "2026-12-30",
